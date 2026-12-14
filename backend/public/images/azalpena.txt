@@ -1,0 +1,1 @@
+Katalogoaren irudiak (express.static bidez zerbitzatuak; Docker bolumena).

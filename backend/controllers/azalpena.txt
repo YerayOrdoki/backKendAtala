@@ -1,0 +1,1 @@
+Bide bakoitzaren logika: items, bilduma, users, auth eta admin kontrolatzaileak.

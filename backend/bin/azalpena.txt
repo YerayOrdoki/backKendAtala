@@ -1,0 +1,1 @@
+Sarrera-puntua (www): MongoDBra konektatu, hasierako admina sortu eta zerbitzaria abiarazi (listen).

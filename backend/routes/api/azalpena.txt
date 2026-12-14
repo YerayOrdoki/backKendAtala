@@ -1,0 +1,1 @@
+REST APIaren bideak (/api/*): items.js, bilduma.js eta users.js. Gainerako bideak (index.js, auth.js, admin.js) routes/ karpetan joango dira.

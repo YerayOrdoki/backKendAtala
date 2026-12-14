@@ -1,0 +1,1 @@
+Middlewareak: logger, validation (express-validator), errorHandler, auth (saioa), isAdmin (rola) eta upload (multer).

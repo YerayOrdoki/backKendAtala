@@ -1,0 +1,1 @@
+Administrazio-panelaren EJS ikuspegiak: index, users, userForm, user, items eta itemForm.

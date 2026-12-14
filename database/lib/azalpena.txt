@@ -1,0 +1,1 @@
+Deskarga-metodoa (deskargatzailea.js): stream-ak eta throttling-a.

@@ -1,0 +1,1 @@
+Konfigurazio zentralizatua: index.js (.env kargatu eta balidatu) eta db.js (Mongoose konexioa).
