@@ -64,6 +64,25 @@ const loginArauak = [
   body('password').notEmpty().withMessage('Pasahitza beharrezkoa da')
 ];
 
+const datuakAukeratuta = body('mota').equals('datuak');
+const pasahitzaAukeratuta = body('mota').equals('pasahitza');
+
+const profilaArauak = [
+  body('name').if(datuakAukeratuta).trim()
+    .isLength({ min: 2, max: 50 }).withMessage('Izenak 2 eta 50 karaktere artean izan behar ditu'),
+  body('lastName').if(datuakAukeratuta).trim()
+    .isLength({ min: 2, max: 80 }).withMessage('Abizenak 2 eta 80 karaktere artean izan behar ditu'),
+  body('email').if(datuakAukeratuta).trim()
+    .isEmail().withMessage('Email baliogabea').normalizeEmail(),
+  body('gaurkoPasahitza').if(pasahitzaAukeratuta)
+    .notEmpty().withMessage('Uneko pasahitza beharrezkoa da'),
+  body('pasahitzBerria').if(pasahitzaAukeratuta)
+    .isLength({ min: 8, max: 72 }).withMessage('Pasahitz berriak 8 eta 72 karaktere artean izan behar ditu'),
+  body('pasahitzBerriaBerretsi').if(pasahitzaAukeratuta)
+    .custom((balioa, { req }) => balioa === req.body.pasahitzBerria)
+    .withMessage('Pasahitz berriak ez datoz bat')
+];
+
 function formularioAkatsak(req) {
   const emaitza = validationResult(req);
   return emaitza.isEmpty() ? [] : emaitza.array().map(a => a.msg);
@@ -72,5 +91,5 @@ function formularioAkatsak(req) {
 module.exports = {
   validateId, validateList,
   validateBildumaList, validateBildumaSortu, validateBildumaAldatu,
-  erregistroArauak, loginArauak, formularioAkatsak
+  erregistroArauak, loginArauak, profilaArauak, formularioAkatsak
 };

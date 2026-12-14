@@ -1,0 +1,29 @@
+<%- include('partials/header') %>
+<h1>Nire profila</h1>
+<p><a href="/">Itzuli katalogora</a></p>
+
+<% akatsak.forEach(a => { %><p style="color:red"><%= a %></p><% }) %>
+<% if (mezua) { %><p style="color:green"><%= mezua %></p><% } %>
+
+<h2>Datu pertsonalak</h2>
+<form method="POST" action="/profila">
+  <input type="hidden" name="mota" value="datuak">
+  <input type="text" name="name" placeholder="Izena" value="<%= erabiltzailea.name %>" required>
+  <input type="text" name="lastName" placeholder="Abizena" value="<%= erabiltzailea.lastName %>" required>
+  <input type="email" name="email" placeholder="Emaila" value="<%= erabiltzailea.email %>" required>
+  <button type="submit">Datuak gorde</button>
+</form>
+
+<h2>Pasahitza aldatu</h2>
+<form method="POST" action="/profila">
+  <input type="hidden" name="mota" value="pasahitza">
+  <input type="password" name="gaurkoPasahitza" placeholder="Uneko pasahitza" required>
+  <input type="password" name="pasahitzBerria" placeholder="Pasahitz berria" required>
+  <input type="password" name="pasahitzBerriaBerretsi" placeholder="Errepikatu pasahitz berria" required>
+  <button type="submit">Pasahitza aldatu</button>
+</form>
+
+<form method="POST" action="/logout">
+  <button type="submit">Saioa itxi</button>
+</form>
+<%- include('partials/footer') %>

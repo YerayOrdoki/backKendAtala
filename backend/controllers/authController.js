@@ -61,4 +61,78 @@ function saioaItxi(req, res, next) {
   });
 }
 
-module.exports = { erregistroaErakutsi, loginaErakutsi, erregistratu, saioaHasi, saioaItxi };
+function saioaBerrezarri(req, res) {
+  req.session.destroy(() => {
+    res.clearCookie('connect.sid');
+    res.redirect('/login');
+  });
+}
+
+async function profilaErakutsi(req, res, next) {
+  try {
+    const erabiltzailea = await User.findById(req.session.userId);
+    if (!erabiltzailea) return saioaBerrezarri(req, res);
+    res.render('profila', { erabiltzailea, akatsak: [], mezua: null });
+  } catch (errorea) {
+    next(errorea);
+  }
+}
+
+async function profilaGorde(req, res, next) {
+  try {
+    const erabiltzailea = await User.findById(req.session.userId);
+    if (!erabiltzailea) return saioaBerrezarri(req, res);
+
+    const akatsak = formularioAkatsak(req);
+    if (akatsak.length > 0) {
+      return res.status(400).render('profila', { erabiltzailea, akatsak, mezua: null });
+    }
+
+    const { mota } = req.body;
+
+    if (mota === 'datuak') {
+      erabiltzailea.name = req.body.name;
+      erabiltzailea.lastName = req.body.lastName;
+      erabiltzailea.email = req.body.email;
+    } else if (mota === 'pasahitza') {
+      const zuzena = await bcrypt.compare(req.body.gaurkoPasahitza, erabiltzailea.password);
+      if (!zuzena) {
+        return res.status(400).render('profila', {
+          erabiltzailea,
+          akatsak: ['Uneko pasahitza okerra da'],
+          mezua: null
+        });
+      }
+      erabiltzailea.password = await bcrypt.hash(req.body.pasahitzBerria, 12);
+    } else {
+      return res.status(400).render('profila', {
+        erabiltzailea,
+        akatsak: ['Eskaera baliogabea'],
+        mezua: null
+      });
+    }
+
+    try {
+      await erabiltzailea.save();
+    } catch (errorea) {
+      if (errorea.code === 11000) {
+        const jatorrizkoa = await User.findById(req.session.userId);
+        return res.status(409).render('profila', {
+          erabiltzailea: jatorrizkoa,
+          akatsak: ['Email hori beste erabiltzaile batek erabiltzen du'],
+          mezua: null
+        });
+      }
+      throw errorea;
+    }
+
+    res.render('profila', { erabiltzailea, akatsak: [], mezua: 'Aldaketak gorde dira' });
+  } catch (errorea) {
+    next(errorea);
+  }
+}
+
+module.exports = {
+  erregistroaErakutsi, loginaErakutsi, erregistratu, saioaHasi, saioaItxi,
+  profilaErakutsi, profilaGorde
+};
