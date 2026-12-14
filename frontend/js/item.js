@@ -1,6 +1,7 @@
 class Item {
   constructor(datuak) {
     this.id = datuak._id;
+    this.userItemId = null;
     this.izena = datuak.izena;
     this.irudia = datuak.irudia;
     this.generoa = datuak.generoa;
@@ -43,7 +44,6 @@ class Item {
     `;
   }
 
-  //gero erabiliko dugu, XehatasunHTML + 2 botoi da
   toKudeatuHTML() {
     return `
       <div class="item-card" data-id="${this.id}">
@@ -90,6 +90,15 @@ class Item {
     item.iruzkina = obj.iruzkina;
     item.gordetakoData = obj.gordetakoData;
 
+    return item;
+  }
+
+  static fromBildumaApi(sarrera) {
+    const item = new Item(sarrera.item);
+    item.userItemId = sarrera._id;
+    item.balorazioa = sarrera.rating ?? null;
+    item.iruzkina = sarrera.comment || '';
+    item.gordetakoData = sarrera.dateSaved;
     return item;
   }
 }

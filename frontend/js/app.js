@@ -59,8 +59,6 @@ function hasieratuBilatzailea() {
       egoera.textContent = 'Errorea bilaketa egitean.';
       console.error(error);
     }
-
-
   };
 
   inputBilaketa.addEventListener('focus', () => {
@@ -85,7 +83,7 @@ function hasieratuBilatzailea() {
     xehetasunak.innerHTML = hautatutakoItema.toXehetasunHTML();
     const gordeBotoia = document.getElementById('gehitu-bildumara');
 
-    gordeBotoia.addEventListener('click', function () {
+    gordeBotoia.addEventListener('click', async function () {
       const balorazioa = Number(document.getElementById('item-balorazioa').value);
 
       const iruzkina = document.getElementById('item-iruzkina').value.trim();
@@ -96,24 +94,15 @@ function hasieratuBilatzailea() {
       }
 
       try {
-        const bilduma = bildumaStorage.denakLortu();
-
-        const existitzenDa = bilduma.some(function (item) {
-          return String(item.id) === String(hautatutakoItema.id);
-        });
-
-        if (existitzenDa) {
-          egoera.textContent = 'Joko hau dagoeneko bilduman dago.';
-          return;
-        }
-
         hautatutakoItema.balorazioa = balorazioa;
         hautatutakoItema.iruzkina = iruzkina;
         hautatutakoItema.gordetakoData = new Date().toISOString();
 
-        bildumaStorage.gorde(hautatutakoItema);
+        const gordeta = await bildumaStorage.gorde(hautatutakoItema);
 
-        egoera.textContent = 'Jokoa bilduman gorde da.';
+        egoera.textContent = gordeta
+          ? 'Jokoa bilduman gorde da.'
+          : 'Joko hau dagoeneko bilduman dago.';
 
       } catch (error) {
         egoera.textContent = 'Errorea jokoa gordetzean.';
@@ -123,8 +112,6 @@ function hasieratuBilatzailea() {
         document.getElementById('item-iruzkina').value = '';
         xehetasunak.textContent = 'Emaitzetako bat aukeratu, bere xehetasunak bistaratzeko.';
       }
-
-
     });
   });
 }
@@ -165,7 +152,6 @@ function kargatuHistoriala() {
 
 function hasieratuBilduma() {
   const btnAusazJoko = document.getElementById('btn-HarrituNazazu');
-  //bilduma.html ko elementuak lortzen ditugu
   const edukiontzia = document.getElementById('lista-bilduma');
   const panela = document.getElementById('xehetasun-bilduma');
   const btnIragazi = document.getElementById('btn-iragazi');
@@ -186,8 +172,15 @@ function hasieratuBilduma() {
     aukerak.innerHTML = html;
   }
 
-  function bildumaKargatuEtaErakutsi() {
-    let bildumaOsoa = bildumaStorage.itemBezalaLortu();
+  async function bildumaKargatuEtaErakutsi() {
+    let bildumaOsoa;
+    try {
+      bildumaOsoa = await bildumaStorage.itemBezalaLortu();
+    } catch (error) {
+      edukiontzia.innerHTML = '<p>Errorea bilduma kargatzean.</p>';
+      console.error(error);
+      return;
+    }
 
     kargatuKonparatzailea(bildumaOsoa);
 
@@ -213,13 +206,11 @@ function hasieratuBilduma() {
     if (bildumaOsoa.length === 0) {
       edukiontzia.innerHTML = '<p>Ez dago emaitzarik.</p>';
     } else {
-      //join('') jartzen dugu bestela "," ateratzen delako
       edukiontzia.innerHTML = bildumaOsoa.map(item => item.toHTML()).join('');
 
       const txartelak = edukiontzia.querySelectorAll('.item-card');
       txartelak.forEach((txartela, indizea) => {
         txartela.addEventListener('click', () => {
-          //videojokoaren Xehetasunak erakusten ditugu
           panela.innerHTML = bildumaOsoa[indizea].toXehetasunHTML();
 
           const botoia = panela.querySelector('#gehitu-bildumara');
@@ -246,22 +237,18 @@ function hasieratuBilduma() {
 
   //konparatzailearen logika
   if (btnKonparatu) {
-    btnKonparatu.addEventListener('click', () => {
-      //Begiratzen dugu zenbat laukitxo dauden markatuta
+    btnKonparatu.addEventListener('click', async () => {
       const markatuta = document.querySelectorAll('.konparatu-check:checked');
 
-      //PDF-ak dio "bi edo gehiago"
       if (markatuta.length < 2) {
         emaitzaKonparazioa.innerHTML = '<p style="color: red;">Aukeratu gutxienez 2 joko!</p>';
         return;
       }
 
-      const bilduma = bildumaStorage.itemBezalaLortu();
+      const bilduma = await bildumaStorage.itemBezalaLortu();
 
-      //Flex kaxa irekitzen dugu denak ondoan jartzeko
       let htmlEmaitza = '<div class="konparatzaile-edukiontzia">';
 
-      //Markatutako joko bakoitzari bere txartela sortzen diogu, datu GUZTIEKIN
       markatuta.forEach(check => {
         const item = bilduma.find(i => String(i.id) === check.value);
         if (item) {
@@ -283,7 +270,6 @@ function hasieratuBilduma() {
       htmlEmaitza += '</div>';
       emaitzaKonparazioa.innerHTML = htmlEmaitza;
     });
-
   }
 
   //Botoiei gertaerak lotu
@@ -295,48 +281,57 @@ function hasieratuBilduma() {
   };
 
   btnAusazJoko.addEventListener('click', async (event) => {
-    const jokoa = await bilatuAusazApi();
-    const itemAusazkoa = new Item(jokoa);
-    bildumaStorage.gorde(itemAusazkoa);
-    console.log(itemAusazkoa);
-    edukiontzia.innerHTML = itemAusazkoa.toHTML();
-    bildumaKargatuEtaErakutsi();
+    try {
+      const jokoa = await bilatuAusazApi();
+      if (!jokoa) return;
+      const itemAusazkoa = new Item(jokoa);
+      await bildumaStorage.gorde(itemAusazkoa);
+      edukiontzia.innerHTML = itemAusazkoa.toHTML();
+      await bildumaKargatuEtaErakutsi();
+    } catch (error) {
+      console.error(error);
+    }
   });
 
   //Funtzioa exekutatu atala kargatzean
   bildumaKargatuEtaErakutsi();
 }
 
-function kudeatuKargatuEtaErakutsi() {
+async function kudeatuKargatuEtaErakutsi() {
   const edukiontzia = document.getElementById('lista-kudeatu');
 
-  if (!edukiontzia) return; //Funtzioa beste atal batean ustekabean exekutatzen bada erroreak saihesteko
+  if (!edukiontzia) return;
 
-  const bildumaOsoa = bildumaStorage.itemBezalaLortu();
+  let bildumaOsoa;
+  try {
+    bildumaOsoa = await bildumaStorage.itemBezalaLortu();
+  } catch (error) {
+    edukiontzia.innerHTML = '<p>Errorea bilduma kargatzean.</p>';
+    console.error(error);
+    return;
+  }
 
   if (bildumaOsoa.length === 0) {
     edukiontzia.innerHTML = '<p>Oraindik ez du item-ik gorde.</p>';
   } else {
-    //to kudeatu funtzio bereizia deitzen dugu botoi guztiak eskuratzeko
     edukiontzia.innerHTML = bildumaOsoa.map(item => item.toKudeatuHTML()).join('');
 
     //Ezabatu botoiak (1 joku bakoitzarrentzako)
     const ezabatuBotoiak = edukiontzia.querySelectorAll('.btn-ezabatu');
     ezabatuBotoiak.forEach((botoia, indizea) => {
-      botoia.addEventListener('click', () => {
-        const idAukeratua = bildumaOsoa[indizea].id;
+      botoia.addEventListener('click', async () => {
+        const userItemId = bildumaOsoa[indizea].userItemId;
         if (confirm('Ziur zaude bildumatik bideojokoa kendu nahi duzula?')) {
-          bildumaStorage.ezabatu(idAukeratua);
+          await bildumaStorage.ezabatu(userItemId);
         }
-        //Zerrenda berria kargatu
-        kudeatuKargatuEtaErakutsi();
+        await kudeatuKargatuEtaErakutsi();
       });
     });
 
     //Gorde botoia (1 joku bakoitzarentzat)
     const gordeBotoiak = edukiontzia.querySelectorAll('.btn-gorde');
     gordeBotoiak.forEach((botoia, indizea) => {
-      botoia.addEventListener('click', () => {
+      botoia.addEventListener('click', async () => {
         const txartelak = edukiontzia.querySelectorAll('.item-card');
         const txartela = txartelak[indizea];
         const balorazioaBerria = txartela.querySelector('.edit-balorazioa').value;
@@ -346,8 +341,8 @@ function kudeatuKargatuEtaErakutsi() {
         jokoa.balorazioa = balorazioaBerria;
         jokoa.iruzkina = iruzkinaBerria;
 
-        bildumaStorage.eguneratu(jokoa);
-        alert('Aldaketak gorde dira!');
+        const ondo = await bildumaStorage.eguneratu(jokoa);
+        alert(ondo ? 'Aldaketak gorde dira!' : 'Ezin izan dira aldaketak gorde (balorazioa 1-5 izan behar da).');
       });
     });
   }
@@ -360,21 +355,21 @@ function hasieratuKudeatuBilduma() {
   const inputInportatu = document.getElementById('inportatu-input');
 
   if (hustuBotoia) {
-    hustuBotoia.onclick = function () {
+    hustuBotoia.onclick = async function () {
       if (confirm('Ziur zaude bilduma osoa ezabatu nahi duzula?')) {
-        bildumaStorage.hustu();
-        kudeatuKargatuEtaErakutsi();
+        await bildumaStorage.hustu();
+        await kudeatuKargatuEtaErakutsi();
       }
     };
   }
 
   // Esportatu
   if (esportatuBotoia) {
-    esportatuBotoia.onclick = function () {
-      const testua = JSON.stringify(bildumaStorage.denakLortu(), null, 2);
+    esportatuBotoia.onclick = async function () {
+      const itemak = await bildumaStorage.itemBezalaLortu();
+      const testua = JSON.stringify(itemak.map(i => i.toStorageObject()), null, 2);
 
       const a = document.createElement('a');
-      //deskargatzeko beharrazkoa da link hau sortzea
       a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(testua);
       a.download = 'bilduma.json';
       a.click();
@@ -386,7 +381,6 @@ function hasieratuKudeatuBilduma() {
   // Inportatu
   if (inportatuBotoia && inputInportatu) {
     inportatuBotoia.onclick = function () {
-      //inportatu botoia klikatzean, input-a aldatu bada, odruan funtzioa egin
       inputInportatu.onchange = async function () {
         const fitxategia = inputInportatu.files[0];
         if (!fitxategia) return;
@@ -395,14 +389,16 @@ function hasieratuKudeatuBilduma() {
           const datuak = JSON.parse(await fitxategia.text());
           if (!Array.isArray(datuak)) throw new Error('Formatu okerra');
 
-          const lehendik = bildumaStorage.denakLortu().map(i => String(i.id));
-          //duplikatuak ez gorde
-          datuak.forEach(obj => {
-            if (lehendik.includes(String(obj.id))) return;
-            bildumaStorage.gorde(Item.fromStorageObject(obj));
-          });
+          //duplikatuak ez gorde: API-ak 409 itzultzen du
+          for (const obj of datuak) {
+            try {
+              await bildumaStorage.gorde(Item.fromStorageObject(obj));
+            } catch (errorea) {
+              console.error('Elementu bat ezin izan da inportatu', errorea);
+            }
+          }
 
-          kudeatuKargatuEtaErakutsi();
+          await kudeatuKargatuEtaErakutsi();
           alert('Bilduma inportatu da!');
         } catch (error) {
           console.error(error);
@@ -424,10 +420,8 @@ function hasieratuEzarpenak() {
   const etengailua = document.getElementById('modu-iluna-etengailua');
   if (!etengailua) return;
 
-  // modu iluna aktibatua dagoen ikusten dugu
   const moduIlunaGordeta = localStorage.getItem('modu-iluna') === 'aktibatuta';
 
-  // Etengailua ondo jarri
   etengailua.checked = moduIlunaGordeta;
 
   etengailua.addEventListener('change', (event) => {
@@ -459,13 +453,11 @@ async function atalaKargatu(izena) {
 
 
 function erakutsiAtala(izena) {
-  console.log('Erakutsi atala:', izena);
   document.querySelectorAll('.atala').forEach(sec => {
     sec.classList.remove('aktiboa');
   });
 
   const atala = document.getElementById(`atala-${izena}`);
-  console.log('Contenedor encontrado:', atala);
 
   if (!atala) {
     console.error('No existe el contenedor de la sección:', izena);
@@ -473,22 +465,11 @@ function erakutsiAtala(izena) {
   }
 
   atala.classList.add('aktiboa');
-  /* if (izena === 'estatistikak') {
-     hasieratuEstatistikak();
-   } else if (izena === 'bilduma') {
-     hasieratuBilduma();
-   } else if (izena === 'kudeatuBilduma') {
-     hasieratuKudeatuBilduma();
-   }
- */
 
   if (izena === 'bilduma' && window.freskatuBilduma) window.freskatuBilduma();
   if (izena === 'kudeatuBilduma') kudeatuKargatuEtaErakutsi();
 
   if (izena === 'estatistikak') hasieratuEstatistikak();
-
-  console.log('Clases del contenedor:', atala.className);
-  console.log('Contenido:', atala.innerHTML);
 
   document.querySelectorAll('#menu-nagusia button')
     .forEach(btn => btn.classList.remove('active'));
@@ -500,31 +481,15 @@ function erakutsiAtala(izena) {
   if (boton) boton.classList.add('active');
 }
 
-
-/*document.querySelectorAll('.atala').forEach(sec => sec.classList.remove('aktiboa'));
-document.getElementById(`atala-${izena}`).classList.add('aktiboa');
-
-document.querySelectorAll('#menu-nagusia button').forEach(btn => btn.classList.remove('active'));
-const boton = document.querySelector(`#menu-nagusia button[data-seccion="${izena}"]`);
-if (boton) boton.classList.add('active');
-}*/
-
 async function jaurtiApp() {
   await Promise.all(ATALAK.map(atalaKargatu));
   erakutsiAtala('hasiera');
 }
 
-/*document.getElementById('menu-nagusia').addEventListener('click', (event) => {
-  const boton = event.target.closest('button[data-seccion]');
-  if (!boton) return;
-  erakutsiAtala(boton.dataset.seccion);
-});*/
 document.getElementById('menu-nagusia').addEventListener('click', (event) => {
-  console.log('Click detectado');
   const boton = event.target.closest('button[data-seccion]');
   if (!boton) return;
 
-  console.log('Botón pulsado:', boton.dataset.seccion);
   erakutsiAtala(boton.dataset.seccion);
 });
 
@@ -534,4 +499,3 @@ if (localStorage.getItem('modu-iluna') === 'aktibatuta') {
 }
 
 jaurtiApp();
-

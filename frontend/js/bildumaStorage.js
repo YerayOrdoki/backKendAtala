@@ -1,63 +1,73 @@
-const BILDUMA_GAKOA = 'bilduma';
+const BILDUMA_API = '/api/bilduma';
+const JSON_GOIBURUAK = { 'Content-Type': 'application/json' };
+
+async function bildumaFetch(url, aukerak) {
+  const erantzuna = await fetch(url, aukerak);
+  if (erantzuna.status === 401) {
+    window.location.href = '/login';
+    throw new Error('Saioa ez dago hasita');
+  }
+  return erantzuna;
+}
 
 class bildumaStorage {
-  static denakLortu() {
-    const gordetakoData = localStorage.getItem(BILDUMA_GAKOA);
-
-    if(!gordetakoData){
-      return [];
+  static async denakLortu() {
+    const erantzuna = await bildumaFetch(BILDUMA_API);
+    if (!erantzuna.ok) {
+      throw new Error(`HTTP errorea: ${erantzuna.status}`);
     }
-    try{
-      const datuak = JSON.parse(gordetakoData);
-      return Array.isArray(datuak) ? datuak : [];
-    }catch{
-      return [];
+    const emaitza = await erantzuna.json();
+    return Array.isArray(emaitza.data) ? emaitza.data : [];
+  }
+
+  static async itemBezalaLortu() {
+    const sarrerak = await this.denakLortu();
+    return sarrerak.map(sarrera => Item.fromBildumaApi(sarrera));
+  }
+
+  static async gorde(item) {
+    const gorputza = { item: item.id };
+    if (item.balorazioa !== null && item.balorazioa !== '' && item.balorazioa !== undefined) {
+      gorputza.rating = Number(item.balorazioa);
     }
-  }
-
-  static gorde(item) {
-    let bilduma = this.denakLortu(); 
-    //Bilatu, id duplikatuak ekiditeko
-    const existitzenDa = bilduma.some(elementua => elementua.id === item.id);
-    if (!existitzenDa) {
-      //itema objetu bihurtzen dugu
-      const objetua = item.toStorageObject();
-      bilduma.push(objetua);
-      localStorage.setItem(BILDUMA_GAKOA, JSON.stringify(bilduma));
-    } else {
-      console.log("Joko hau dagoeneko bilduman dago!"); 
+    if (item.iruzkina) {
+      gorputza.comment = item.iruzkina;
     }
-  }
 
-  //Bildumako objetua GUZTIAK item bezala itzuli 
-  static itemBezalaLortu() {
-    const bildumaArrunt = this.denakLortu();
-    const itemInstantziak = bildumaArrunt.map(obj => Item.fromStorageObject(obj));
-    return itemInstantziak;  
-  }
+    const erantzuna = await bildumaFetch(BILDUMA_API, {
+      method: 'POST',
+      headers: JSON_GOIBURUAK,
+      body: JSON.stringify(gorputza)
+    });
 
-  static ezabatu(id) {
-    const gordetakoData = this.denakLortu();
-    const idBorratzeko = id;
-    let dataAldatua = gordetakoData.filter(une => une.id != idBorratzeko);
-    localStorage.setItem(BILDUMA_GAKOA, JSON.stringify(dataAldatua));
-  }
-
-  //3.puntuan eskatuta
-  static eguneratu(item) {
-    const bilduma = this.denakLortu();
-    const index = bilduma.findIndex(e => String(e.id) === String(item.id));
-
-    if (index === -1){ 
-      return false
-    };
-
-    bilduma[index] = item.toStorageObject();
-    localStorage.setItem(BILDUMA_GAKOA, JSON.stringify(bilduma));
+    if (erantzuna.status === 409) return false;
+    if (!erantzuna.ok) {
+      throw new Error(`HTTP errorea: ${erantzuna.status}`);
+    }
     return true;
   }
 
-  static hustu() {
-    localStorage.removeItem(BILDUMA_GAKOA);
+  static async ezabatu(userItemId) {
+    const erantzuna = await bildumaFetch(`${BILDUMA_API}/${userItemId}`, { method: 'DELETE' });
+    return erantzuna.ok;
+  }
+
+  static async eguneratu(item) {
+    const gorputza = { comment: item.iruzkina || '' };
+    if (item.balorazioa !== null && item.balorazioa !== '' && item.balorazioa !== undefined) {
+      gorputza.rating = Number(item.balorazioa);
+    }
+
+    const erantzuna = await bildumaFetch(`${BILDUMA_API}/${item.userItemId}`, {
+      method: 'PATCH',
+      headers: JSON_GOIBURUAK,
+      body: JSON.stringify(gorputza)
+    });
+    return erantzuna.ok;
+  }
+
+  static async hustu() {
+    const erantzuna = await bildumaFetch(BILDUMA_API, { method: 'DELETE' });
+    return erantzuna.ok;
   }
 }
