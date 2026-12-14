@@ -1,7 +1,8 @@
-const { param, query, validationResult } = require('express-validator');
+const { body, param, query, validationResult } = require('express-validator');
 
 const EREMU_BILAGARRIAK = ['izena', 'generoa', 'plataforma', 'garatzailea', 'argitaratzailea', 'deskribapena'];
 const ORDENA_EREMUAK = ['izena', 'generoa', 'plataforma', 'garatzailea', 'argitaratzailea', 'argitaratzeData'];
+const BILDUMA_ORDENA = ['izena', 'rating', 'dateSaved'];
 
 function emaitzaKudeatu(req, res, next) {
   const akatsak = validationResult(req);
@@ -32,4 +33,44 @@ const validateList = [
   emaitzaKudeatu
 ];
 
-module.exports = { validateId, validateList };
+const validateBildumaList = [
+  query('ordena').optional().isIn(BILDUMA_ORDENA).withMessage('ordena baliogabea'),
+  query('dir').optional().isIn(['asc', 'desc']).withMessage('dir asc edo desc izan behar da'),
+  emaitzaKudeatu
+];
+
+const validateBildumaSortu = [
+  body('item').isMongoId().withMessage('item id baliogabea'),
+  body('rating').optional().isInt({ min: 1, max: 5 }).withMessage('rating 1 eta 5 artean izan behar da'),
+  body('comment').optional().isString().isLength({ max: 500 }).withMessage('iruzkina gehienez 500 karaktere'),
+  emaitzaKudeatu
+];
+
+const validateBildumaAldatu = [
+  body('rating').optional().isInt({ min: 1, max: 5 }).withMessage('rating 1 eta 5 artean izan behar da'),
+  body('comment').optional().isString().isLength({ max: 500 }).withMessage('iruzkina gehienez 500 karaktere'),
+  emaitzaKudeatu
+];
+
+const erregistroArauak = [
+  body('name').trim().isLength({ min: 2, max: 50 }).withMessage('Izenak 2 eta 50 karaktere artean izan behar ditu'),
+  body('lastName').trim().isLength({ min: 2, max: 80 }).withMessage('Abizenak 2 eta 80 karaktere artean izan behar ditu'),
+  body('email').trim().isEmail().withMessage('Email baliogabea').normalizeEmail(),
+  body('password').isLength({ min: 8, max: 72 }).withMessage('Pasahitzak 8 eta 72 karaktere artean izan behar ditu')
+];
+
+const loginArauak = [
+  body('email').trim().isEmail().withMessage('Email baliogabea').normalizeEmail(),
+  body('password').notEmpty().withMessage('Pasahitza beharrezkoa da')
+];
+
+function formularioAkatsak(req) {
+  const emaitza = validationResult(req);
+  return emaitza.isEmpty() ? [] : emaitza.array().map(a => a.msg);
+}
+
+module.exports = {
+  validateId, validateList,
+  validateBildumaList, validateBildumaSortu, validateBildumaAldatu,
+  erregistroArauak, loginArauak, formularioAkatsak
+};

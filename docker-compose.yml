@@ -8,6 +8,7 @@ services:
     environment:
       PORT: 3000
       MONGODB_URI: mongodb://database:27017/katalogoa
+      SESSION_SECRET: ${SESSION_SECRET:-aldatu-hau-garapenerako}
     depends_on:
       - database
     volumes:

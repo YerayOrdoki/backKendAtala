@@ -1,0 +1,12 @@
+<%- include('partials/header') %>
+<h1>Erregistroa</h1>
+<% akatsak.forEach(a => { %><p style="color:red"><%= a %></p><% }) %>
+<form method="POST" action="/register">
+  <input name="name" placeholder="Izena" value="<%= balioak.name || '' %>" required>
+  <input name="lastName" placeholder="Abizena" value="<%= balioak.lastName || '' %>" required>
+  <input type="email" name="email" placeholder="Emaila" value="<%= balioak.email || '' %>" required>
+  <input type="password" name="password" placeholder="Pasahitza (gutxienez 8)" minlength="8" required>
+  <button type="submit">Erregistratu</button>
+</form>
+<a href="/login">Kontua duzu? Hasi saioa</a>
+<%- include('partials/footer') %>

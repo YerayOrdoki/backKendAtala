@@ -1,0 +1,10 @@
+<%- include('partials/header') %>
+<h1>Saioa hasi</h1>
+<% akatsak.forEach(a => { %><p style="color:red"><%= a %></p><% }) %>
+<form method="POST" action="/login">
+  <input type="email" name="email" placeholder="Emaila" value="<%= balioak.email || '' %>" required>
+  <input type="password" name="password" placeholder="Pasahitza" required>
+  <button type="submit">Sartu</button>
+</form>
+<a href="/register">Kontua sortu</a>
+<%- include('partials/footer') %>
