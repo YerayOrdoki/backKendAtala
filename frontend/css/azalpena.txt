@@ -1,0 +1,1 @@
+Front-endaren estiloak: styles.css. index.html frontend/ karpetaren erroan joango da.
