@@ -12,7 +12,7 @@ async function lortuItemak(req, res, next) {
 
   const iragazkia = {};
   if (q) iragazkia[eremua] = { $regex: escapatuRegex(String(q)), $options: 'i' };
-  if (generoa) iragazkia.generoa = { $regex: `^${escapatuRegex(String(generoa))}$`, $options: 'i' };
+  if (generoa) iragazkia.generoa = { $regex: escapatuRegex(String(generoa)), $options: 'i' };
   if (plataforma) iragazkia.plataforma = { $regex: escapatuRegex(String(plataforma)), $options: 'i' };
 
   try {
