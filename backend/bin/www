@@ -1,0 +1,24 @@
+#!/usr/bin/env node
+const http = require('http');
+const config = require('../config');
+const { konektatu } = require('../config/db');
+const app = require('../app');
+
+async function abiarazi() {
+  try {
+    await konektatu();
+    const zerbitzaria = http.createServer(app);
+    zerbitzaria.listen(config.port, () => {
+      console.log(`Zerbitzaria http://localhost:${config.port} helbidean`);
+    });
+    zerbitzaria.on('error', (errorea) => {
+      console.error('Zerbitzari errorea:', errorea.message);
+      process.exit(1);
+    });
+  } catch (errorea) {
+    console.error('Ezin izan da zerbitzaria abiarazi:', errorea.message);
+    process.exit(1);
+  }
+}
+
+abiarazi();
