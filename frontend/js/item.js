@@ -1,10 +1,10 @@
 class Item {
-  constructor(ApiDatuak) {
-    this.id = ApiDatuak.id;
-    this.izena = ApiDatuak.title;
-    this.irudia = ApiDatuak.thumbnail;
-    this.generoa = ApiDatuak.genre;
-    this.plataforma = ApiDatuak.platform
+  constructor(datuak) {
+    this.id = datuak._id;
+    this.izena = datuak.izena;
+    this.irudia = datuak.irudia;
+    this.generoa = datuak.generoa;
+    this.plataforma = datuak.plataforma;
 
     this.balorazioa = null;
     this.iruzkina = '';
@@ -42,6 +42,7 @@ class Item {
       </div>
     `;
   }
+
   //gero erabiliko dugu, XehatasunHTML + 2 botoi da
   toKudeatuHTML() {
     return `
@@ -78,11 +79,11 @@ class Item {
 
   static fromStorageObject(obj) {
     const item = new Item({
-      id: obj.id,
-      title: obj.izena,
-      thumbnail: obj.irudia,
-      genre: obj.generoa,
-      platform: obj.plataforma
+      _id: obj.id,
+      izena: obj.izena,
+      irudia: obj.irudia,
+      generoa: obj.generoa,
+      plataforma: obj.plataforma
     });
 
     item.balorazioa = obj.balorazioa;
