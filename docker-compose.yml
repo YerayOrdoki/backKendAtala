@@ -9,8 +9,8 @@ services:
       PORT: 3000
       MONGODB_URI: mongodb://database:27017/katalogoa
       SESSION_SECRET: ${SESSION_SECRET:-aldatu-hau-garapenerako}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-} 
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@admin.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin1234}
     depends_on:
       - database
     volumes:

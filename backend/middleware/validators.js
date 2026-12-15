@@ -88,8 +88,28 @@ function formularioAkatsak(req) {
   return emaitza.isEmpty() ? [] : emaitza.array().map(a => a.msg);
 }
 
+const erabiltzaileSortuArauak = [
+  ...erregistroArauak,
+  body('role').optional().isIn(['user', 'admin']).withMessage('Rol baliogabea'),
+  emaitzaKudeatu
+];
+
+const erabiltzaileAldatuArauak = [
+  body('name').optional().trim()
+    .isLength({ min: 2, max: 50 }).withMessage('Izenak 2 eta 50 karaktere artean izan behar ditu'),
+  body('lastName').optional().trim()
+    .isLength({ min: 2, max: 80 }).withMessage('Abizenak 2 eta 80 karaktere artean izan behar ditu'),
+  body('email').optional().trim()
+    .isEmail().withMessage('Email baliogabea').normalizeEmail(),
+  body('password').optional()
+    .isLength({ min: 8, max: 72 }).withMessage('Pasahitzak 8 eta 72 karaktere artean izan behar ditu'),
+  body('role').optional().isIn(['user', 'admin']).withMessage('Rol baliogabea'),
+  emaitzaKudeatu
+];
+
 module.exports = {
   validateId, validateList,
   validateBildumaList, validateBildumaSortu, validateBildumaAldatu,
-  erregistroArauak, loginArauak, profilaArauak, formularioAkatsak
+  erregistroArauak, loginArauak, profilaArauak, formularioAkatsak,
+  erabiltzaileSortuArauak, erabiltzaileAldatuArauak
 };

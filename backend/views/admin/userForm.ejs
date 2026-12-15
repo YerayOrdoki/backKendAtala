@@ -4,12 +4,14 @@
 <% akatsak.forEach(a => { %><p style="color:red"><%= a %></p><% }) %>
 
 <form method="POST" action="<%= berria ? '/admin/users' : '/admin/users/' + erabiltzailea._id + '/edit' %>">
-  <input type="text" name="name" placeholder="Izena" value="<%= erabiltzailea.name || '' %>" required>
-  <input type="text" name="lastName" placeholder="Abizena" value="<%= erabiltzailea.lastName || '' %>" required>
+  <input type="text" name="name" placeholder="Izena" value="<%= erabiltzailea.name || '' %>"
+         required minlength="2" maxlength="50">
+  <input type="text" name="lastName" placeholder="Abizena" value="<%= erabiltzailea.lastName || '' %>"
+         required minlength="2" maxlength="80">
   <input type="email" name="email" placeholder="Emaila" value="<%= erabiltzailea.email || '' %>" required>
   <input type="password" name="password"
          placeholder="<%= berria ? 'Pasahitza (min. 8)' : 'Pasahitz berria (hutsik utzi aldatu nahi ez baduzu)' %>"
-         <%= berria ? 'required' : '' %>>
+         minlength="8" maxlength="72" <%= berria ? 'required' : '' %>>
   <select name="role">
     <option value="user" <%= erabiltzailea.role !== 'admin' ? 'selected' : '' %>>user</option>
     <option value="admin" <%= erabiltzailea.role === 'admin' ? 'selected' : '' %>>admin</option>
