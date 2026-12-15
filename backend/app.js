@@ -6,10 +6,11 @@ const { MongoStore } = require('connect-mongo');
 const config = require('./config');
 const logger = require('./middleware/logger');
 const { ez404, errorHandler } = require('./middleware/errorHandler');
-const { saioaBeharra, orriaBabestu } = require('./middleware/auth');
+const { saioaBeharra, orriaBabestu, adminBeharra } = require('./middleware/auth');
 const itemsRouter = require('./routes/api/items');
 const authRouter = require('./routes/auth');
 const bildumaRouter = require('./routes/api/bilduma');
+const usersRouter = require('./routes/api/users');
 
 const app = express();
 
@@ -33,6 +34,7 @@ app.use('/', authRouter);
 app.use('/api', saioaBeharra);
 app.use('/api/items', itemsRouter);
 app.use('/api/bilduma', bildumaRouter);
+app.use('/api/users', adminBeharra, usersRouter);
 
 app.get(['/', '/index.html'], orriaBabestu);
 

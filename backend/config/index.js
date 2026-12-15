@@ -13,5 +13,7 @@ if (faltak.length > 0) {
 module.exports = {
   port: Number(process.env.PORT) || 3000,
   mongodbUri: process.env.MONGODB_URI,
-  sessionSecret: process.env.SESSION_SECRET
+  sessionSecret: process.env.SESSION_SECRET,
+  adminEmail: process.env.ADMIN_EMAIL,
+  adminPassword: process.env.ADMIN_PASSWORD
 };

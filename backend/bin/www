@@ -3,11 +3,15 @@ const http = require('http');
 const config = require('../config');
 const { konektatu } = require('../config/db');
 const app = require('../app');
+const { hasierakoAdminSortu } = require('../utils/hasierakoAdmin');
 
 async function abiarazi() {
   try {
     await konektatu();
+        
+    await hasierakoAdminSortu();
     const zerbitzaria = http.createServer(app);
+    
     zerbitzaria.listen(config.port, () => {
       console.log(`Zerbitzaria http://localhost:${config.port} helbidean`);
     });
