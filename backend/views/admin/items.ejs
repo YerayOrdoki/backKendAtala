@@ -1,0 +1,44 @@
+<%- include('../partials/header') %>
+<h1>Katalogoa kudeatu</h1>
+<p><a href="/admin">Administrazio panela</a> | <a href="/admin/items/new">Item berria</a></p>
+<% if (mezua) { %><p style="color:green"><%= mezua %></p><% } %>
+
+<form method="GET" action="/admin/items">
+  <input type="text" name="q" placeholder="Izena bilatu" value="<%= q %>">
+  <input type="text" name="generoa" placeholder="Generoa" value="<%= generoa %>">
+  <button type="submit">Bilatu</button>
+  <a href="/admin/items">Garbitu</a>
+</form>
+
+<p>Guztira: <%= guztira %> | <%= orria %>/<%= orriKopurua %> orria</p>
+
+<% const lotura = (n) => '/admin/items?' + new URLSearchParams({ q, generoa, orria: n }).toString(); %>
+
+<% if (itemak.length === 0) { %>
+  <p>Ez da itemik aurkitu.</p>
+<% } else { %>
+  <table border="1" cellpadding="4">
+    <tr><th>Irudia</th><th>Izena</th><th>Generoa</th><th>Plataforma</th><th>Ekintzak</th></tr>
+    <% itemak.forEach(i => { %>
+      <tr>
+        <td><img src="<%= i.irudia %>" alt="" width="50"></td>
+        <td><%= i.izena %></td>
+        <td><%= i.generoa %></td>
+        <td><%= i.plataforma %></td>
+        <td>
+          <a href="/admin/items/<%= i._id %>/edit">Editatu</a>
+          <form method="POST" action="/admin/items/<%= i._id %>/delete" style="display:inline"
+                onsubmit="return confirm('Itema, bere bilduma-sarrerak eta irudia ezabatuko dira. Ziur?')">
+            <button type="submit">Ezabatu</button>
+          </form>
+        </td>
+      </tr>
+    <% }) %>
+  </table>
+<% } %>
+
+<p>
+  <% if (orria > 1) { %><a href="<%= lotura(orria - 1) %>">&laquo; Aurrekoa</a><% } %>
+  <% if (orria < orriKopurua) { %><a href="<%= lotura(orria + 1) %>">Hurrengoa &raquo;</a><% } %>
+</p>
+<%- include('../partials/footer') %>

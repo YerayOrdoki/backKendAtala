@@ -1,0 +1,42 @@
+<%- include('../partials/header') %>
+<h1><%= berria ? 'Item berria' : 'Itema editatu' %></h1>
+<p><a href="/admin/items">Zerrendara itzuli</a></p>
+<% akatsak.forEach(a => { %><p style="color:red"><%= a %></p><% }) %>
+
+<form method="POST" enctype="multipart/form-data"
+      action="<%= berria ? '/admin/items' : '/admin/items/' + item._id + '/edit' %>">
+  <% if (!berria && item.apiId) { %><p>apiId: <%= item.apiId %></p><% } %>
+  <% if (!berria && item.irudia) { %><p><img src="<%= item.irudia %>" alt="" width="120"></p><% } %>
+
+  <p><label>Izena
+    <input type="text" name="izena" value="<%= item.izena || '' %>" required maxlength="200">
+  </label></p>
+  <p><label>Irudia <%= berria ? '' : '(hutsik utzi irudia aldatu nahi ez baduzu)' %>
+    <input type="file" name="irudia" accept="image/jpeg,image/png,image/webp,image/gif" <%= berria ? 'required' : '' %>>
+  </label></p>
+  <p><label>Generoa
+    <input type="text" name="generoa" value="<%= item.generoa || '' %>" required maxlength="100">
+  </label></p>
+  <p><label>Plataforma
+    <select name="plataforma" required>
+      <% PLATAFORMAK.forEach(p => { %>
+        <option value="<%= p %>" <%= item.plataforma === p ? 'selected' : '' %>><%= p %></option>
+      <% }) %>
+    </select>
+  </label></p>
+  <p><label>Deskribapena<br>
+    <textarea name="deskribapena" rows="4" cols="50" maxlength="1000"><%= item.deskribapena || '' %></textarea>
+  </label></p>
+  <p><label>Garatzailea
+    <input type="text" name="garatzailea" value="<%= item.garatzailea || '' %>" maxlength="200">
+  </label></p>
+  <p><label>Argitaratzailea
+    <input type="text" name="argitaratzailea" value="<%= item.argitaratzailea || '' %>" maxlength="200">
+  </label></p>
+  <p><label>Argitaratze data
+    <input type="date" name="argitaratzeData" min="1990-01-01" max="<%= new Date().toISOString().slice(0, 10) %>"
+           value="<%= item.argitaratzeData ? String(item.argitaratzeData).slice(0, 10) : '' %>">
+  </label></p>
+  <button type="submit">Gorde</button>
+</form>
+<%- include('../partials/footer') %>

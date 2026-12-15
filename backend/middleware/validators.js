@@ -1,3 +1,4 @@
+const fs = require('fs');
 const { body, param, query, validationResult } = require('express-validator');
 
 const EREMU_BILAGARRIAK = ['izena', 'generoa', 'plataforma', 'garatzailea', 'argitaratzailea', 'deskribapena'];
@@ -107,9 +108,47 @@ const erabiltzaileAldatuArauak = [
   emaitzaKudeatu
 ];
 
+const PLATAFORMAK = ['PC (Windows)', 'Web Browser', 'PC (Windows), Web Browser'];
+
+function itemEmaitzaKudeatu(req, res, next) {
+  const akatsak = validationResult(req);
+  if (akatsak.isEmpty()) return next();
+  if (req.file && req.file.path) fs.unlink(req.file.path, () => {});
+  return res.status(400).json({
+    success: false,
+    error: {
+      code: 'VALIDATION_ERROR',
+      message: 'Datu baliogabeak',
+      details: akatsak.array().map((a) => a.msg)
+    }
+  });
+}
+
+const itemSortuArauak = [
+  body('izena').trim().isLength({ min: 1, max: 200 }).withMessage('Izenak 1 eta 200 karaktere artean izan behar ditu'),
+  body('generoa').trim().isLength({ min: 1, max: 100 }).withMessage('Generoak 1 eta 100 karaktere artean izan behar ditu'),
+  body('plataforma').isIn(PLATAFORMAK).withMessage('Plataforma baliogabea'),
+  body('deskribapena').optional().trim().isLength({ max: 1000 }).withMessage('Deskribapenak gehienez 1000 karaktere'),
+  body('garatzailea').optional().trim().isLength({ max: 200 }).withMessage('Garatzaileak gehienez 200 karaktere'),
+  body('argitaratzailea').optional().trim().isLength({ max: 200 }).withMessage('Argitaratzaileak gehienez 200 karaktere'),
+  body('argitaratzeData').optional({ values: 'falsy' }).isISO8601().withMessage('Data baliogabea'),
+  itemEmaitzaKudeatu
+];
+
+const itemAldatuArauak = [
+  body('izena').optional().trim().isLength({ min: 1, max: 200 }).withMessage('Izenak 1 eta 200 karaktere artean izan behar ditu'),
+  body('generoa').optional().trim().isLength({ min: 1, max: 100 }).withMessage('Generoak 1 eta 100 karaktere artean izan behar ditu'),
+  body('plataforma').optional().isIn(PLATAFORMAK).withMessage('Plataforma baliogabea'),
+  body('deskribapena').optional().trim().isLength({ max: 1000 }).withMessage('Deskribapenak gehienez 1000 karaktere'),
+  body('garatzailea').optional().trim().isLength({ max: 200 }).withMessage('Garatzaileak gehienez 200 karaktere'),
+  body('argitaratzailea').optional().trim().isLength({ max: 200 }).withMessage('Argitaratzaileak gehienez 200 karaktere'),
+  body('argitaratzeData').optional({ values: 'falsy' }).isISO8601().withMessage('Data baliogabea'),
+  itemEmaitzaKudeatu
+];
+
 module.exports = {
   validateId, validateList,
   validateBildumaList, validateBildumaSortu, validateBildumaAldatu,
   erregistroArauak, loginArauak, profilaArauak, formularioAkatsak,
-  erabiltzaileSortuArauak, erabiltzaileAldatuArauak
+  erabiltzaileSortuArauak, erabiltzaileAldatuArauak, itemSortuArauak, itemAldatuArauak
 };
