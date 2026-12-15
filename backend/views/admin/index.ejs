@@ -1,0 +1,9 @@
+<%- include('../partials/header') %>
+<h1>Administrazio panela</h1>
+<p><a href="/">Katalogora</a> | <a href="/profila">Profila</a></p>
+<% if (mezua) { %><p style="color:green"><%= mezua %></p><% } %>
+<ul>
+  <li><a href="/admin/users">Erabiltzaileak</a> (<%= erabiltzaileak %>)</li>
+  <li>Bilduma sarrerak guztira: <%= bildumaSarrerak %></li>
+</ul>
+<%- include('../partials/footer') %>

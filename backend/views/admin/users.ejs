@@ -1,0 +1,38 @@
+<%- include('../partials/header') %>
+<h1>Erabiltzaileak</h1>
+<p><a href="/admin">Panelera</a> | <a href="/admin/users/new">Erabiltzaile berria</a></p>
+<% if (mezua) { %><p style="color:green"><%= mezua %></p><% } %>
+
+<form method="GET" action="/admin/users">
+  <input type="text" name="q" placeholder="Bilatu" value="<%= q %>">
+  <select name="role">
+    <option value="">Rol guztiak</option>
+    <option value="user" <%= role === 'user' ? 'selected' : '' %>>user</option>
+    <option value="admin" <%= role === 'admin' ? 'selected' : '' %>>admin</option>
+  </select>
+  <button type="submit">Iragazi</button>
+</form>
+
+<table border="1" cellpadding="4">
+  <tr><th>Izena</th><th>Abizena</th><th>Emaila</th><th>Rola</th><th>Ekintzak</th></tr>
+  <% erabiltzaileak.forEach(u => { %>
+    <tr>
+      <td><%= u.name %></td>
+      <td><%= u.lastName %></td>
+      <td><%= u.email %></td>
+      <td><%= u.role %></td>
+      <td>
+        <a href="/admin/users/<%= u._id %>">Ikusi</a>
+        <a href="/admin/users/<%= u._id %>/edit">Editatu</a>
+        <% if (u._id.toString() !== uneko) { %>
+          <form method="POST" action="/admin/users/<%= u._id %>/delete" style="display:inline"
+                onsubmit="return confirm('Erabiltzailea eta bere bilduma ezabatuko dira. Ziur?')">
+            <button type="submit">Ezabatu</button>
+          </form>
+        <% } %>
+      </td>
+    </tr>
+  <% }) %>
+</table>
+<p>Guztira: <%= erabiltzaileak.length %></p>
+<%- include('../partials/footer') %>

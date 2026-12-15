@@ -1,0 +1,33 @@
+<%- include('../partials/header') %>
+<h1><%= erabiltzailea.name %> <%= erabiltzailea.lastName %></h1>
+<p><a href="/admin/users">Zerrendara itzuli</a></p>
+<p>Emaila: <%= erabiltzailea.email %> | Rola: <%= erabiltzailea.role %></p>
+<p>Sortuta: <%= erabiltzailea.createdAt.toLocaleDateString('eu-ES') %></p>
+
+<h2>Bilduma (<%= bilduma.length %>)</h2>
+<% if (bilduma.length === 0) { %>
+  <p>Bilduma hutsik dago.</p>
+<% } else { %>
+  <table border="1" cellpadding="4">
+    <tr><th>Itema</th><th>Puntuazioa</th><th>Iruzkina</th><th>Data</th></tr>
+    <% bilduma.forEach(d => { %>
+      <tr>
+        <td><%= d.item.izena %></td>
+        <td><%= d.rating %></td>
+        <td><%= d.comment %></td>
+        <td><%= d.dateSaved.toLocaleDateString('eu-ES') %></td>
+      </tr>
+    <% }) %>
+  </table>
+<% } %>
+
+<p>
+  <a href="/admin/users/<%= erabiltzailea._id %>/edit">Editatu</a>
+  <% if (erabiltzailea._id.toString() !== uneko) { %>
+    <form method="POST" action="/admin/users/<%= erabiltzailea._id %>/delete" style="display:inline"
+          onsubmit="return confirm('Erabiltzailea eta bere bilduma ezabatuko dira. Ziur?')">
+      <button type="submit">Ezabatu</button>
+    </form>
+  <% } %>
+</p>
+<%- include('../partials/footer') %>
