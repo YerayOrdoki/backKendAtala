@@ -7,6 +7,9 @@ body {
 }
 
 #goiburua {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding: 16px;
   border-bottom: 1px solid #ccc;
 }
@@ -14,6 +17,16 @@ body {
 #goiburua h1 {
   margin: 0;
   font-size: 1.5rem;
+}
+
+#goiburuko-ekintzak {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#goiburuko-ekintzak form {
+  margin: 0;
 }
 
 #biltegi-nagusia {
